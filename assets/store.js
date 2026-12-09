@@ -1,0 +1,43 @@
+(function(){
+const C=window.CFG,SB=C.SUPABASE_URL&&C.SUPABASE_KEY,H={apikey:C.SUPABASE_KEY,Authorization:'Bearer '+C.SUPABASE_KEY};
+const WA='https://wa.me/5545999999999?text='+encodeURIComponent('Olá! Vim pelo site e gostaria de falar sobre imóveis.');
+const DEFAULT={nome:'Lumière Imóveis',subtitulo:'Consultoria imobiliária · Alto padrão',creci:'CRECI-PR 00000-F',logo:'',foto:'',glow:55,escala:100,posX:0,
+ cores:{destaque:'#E8B864',fundo:'#0a0a0b'},
+ heroTitulo:'O lugar certo',heroDestaque:'muda tudo.',heroTexto:'Encontre um imóvel que combina com seus planos, seu estilo e o seu próximo capítulo.',btn1:'Explorar imóveis',btn2:'Falar no WhatsApp',
+ whatsapp:WA,telefone:'(45) 99999-9999',email:'contato@seudominio.com.br',instagram:'',facebook:'',youtube:'',tiktok:'',
+ stats:[{n:'12+',l:'anos de mercado'},{n:'180+',l:'negócios realizados'},{n:'98%',l:'de clientes satisfeitos'}],
+ imoveisTitulo:'Imóveis em destaque',
+ venderEyebrow:'Venda com segurança',venderTitulo:'Quer vender seu imóvel?',venderDestaque:'Descubra quanto ele vale.',venderTexto:'Conte sobre o imóvel e envie algumas fotos. Eu analiso e entro em contato com uma avaliação, sem custo e sem compromisso.',venderPontos:['Avaliação gratuita e sem compromisso','Divulgação profissional do seu imóvel','Atendimento direto com o corretor'],venderBotao:'Quero avaliar meu imóvel',venderOk:'Recebi os dados do seu imóvel. Vou analisar e entro em contato em breve.',
+ imoveis:[['Casa contemporânea','R$ 4.500.000','450','4','5','4','Casa','Piscina|Área Gourmet|Condomínio Fechado'],['Apartamento sofisticado','R$ 1.200.000','120','3','4','2','Apartamento','Elevador|Área Gourmet'],['Residência exclusiva','R$ 2.800.000','600','5','6','4','Casa','Piscina|Churrasqueira']].map(a=>({nome:a[0],valor:a[1],tamanho:a[2],quartos:a[3],banheiros:a[4],vagas:a[5],tipo:a[6],localizacao:'Cascavel - PR',status:'À venda',fotos:[],destaques:a[7].split('|'),descricao:'Imóvel com acabamento de alto padrão, ambientes amplos e ótima localização. Agende uma visita.'})),
+ cena:'',difs:['Consultoria personalizada','Segurança em todas as etapas','As melhores oportunidades','Seu sonho, nossa prioridade'],
+ mEyebrow:'Seu novo capítulo começa aqui',mTitulo:'Encontre o imóvel',mDestaque:'perfeito para você.',mTexto:'Com atendimento personalizado e as melhores oportunidades do mercado.',porqueTitulo:'Por que escolher a',porqueDestaque:'Lumière Imóveis?',porque:['Atendimento personalizado','Segurança em todo o processo','As melhores condições'],sobreEyebrow:'Sobre a Lumière',sobreBotao:'Conheça mais sobre nós',
+ videoTitulo:'Conheça meu trabalho',videoUrl:'',
+ sobreFoto:'',sobreTitulo:'Mais do que encontrar um imóvel.',sobreDestaque:'É encontrar seu lugar.',sobreTexto:'Com atendimento próximo, total transparência e um olhar estratégico, eu te ajudo a fazer um bom negócio, com segurança e tranquilidade.',
+ depoimentosTitulo:'Quem comprou, recomenda',depoimentos:[{nome:'Cliente satisfeito',texto:'Atendimento impecável! Super recomendo.'}],
+ ctaTitulo:'Seu próximo imóvel está mais perto do que você imagina.',ctaBotao:'Falar com a corretora',
+ seoTitulo:'Lumière Imóveis — Cascavel',seoDescricao:'Consultoria imobiliária de alto padrão. Compre, venda ou invista com segurança.'};
+const merge=(a,b)=>{if(Array.isArray(b))return b;if(b&&typeof b=='object'){const o={...a};for(const k in b)o[k]=merge(a?a[k]:undefined,b[k]);return o}return b===undefined?a:b},clone=o=>JSON.parse(JSON.stringify(o));
+const rest=(p,o={})=>fetch(C.SUPABASE_URL+p,{...o,headers:{...H,...(o.headers||{})}});
+const API=new URL('../api.php',document.currentScript.src).href,pw=()=>localStorage.getItem('bb-pw')||'';let srv;
+async function probe(){if(srv===undefined){try{srv=!!(await(await fetch(API+'?action=ping',{cache:'no-store'})).json()).ok}catch(e){srv=false}if(srv)Store.mode='servidor'}return srv}
+async function call(a,s,body,form,quiet){for(let t=0;t<2;t++){const u=`${API}?action=${a}&slug=${encodeURIComponent(s)}`;let r;
+  if(form){body.set('senha',pw());r=await fetch(u,{method:'POST',body})}else r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,senha:pw()})});
+  if(r.status==401&&t==0){if(quiet){localStorage.removeItem('bb-pw');throw new Error('Senha necessária')}const p=prompt('Senha do painel (a que você definiu no config.php):');if(!p)throw new Error('Senha necessária');localStorage.setItem('bb-pw',p);continue}
+  const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status==401)localStorage.removeItem('bb-pw');throw new Error(j.erro||('Erro '+r.status))}return j}}
+const shrink=file=>new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error('Foto inválida'))},'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Não consegui ler uma das fotos. Use JPG ou PNG.'))};im.src=u}),LK=s=>'ld:'+s,lread=s=>{try{return JSON.parse(localStorage.getItem(LK(s))||'[]')}catch(e){return[]}};
+window.Store={DEFAULT,clone,mode:SB?'supabase':'local',
+ async load(s){let d=null;try{if(await probe()){d=await(await fetch(`${API}?action=get&slug=${encodeURIComponent(s)}`,{cache:'no-store'})).json();if(!d||!Object.keys(d).length)d=null}else if(SB){const j=await(await rest(`/rest/v1/sites?slug=eq.${encodeURIComponent(s)}&select=data`)).json();d=j[0]&&j[0].data}else d=JSON.parse(localStorage.getItem('cr:'+s)||'null')}catch(e){}return merge(clone(DEFAULT),d||{})},
+ async save(s,d){if(srv)await call('save',s,{data:d});else if(SB){const r=await rest('/rest/v1/sites?on_conflict=slug',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({slug:s,data:d,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error(await r.text())}else localStorage.setItem('cr:'+s,JSON.stringify(d))},
+ async list(){if(srv)return await(await fetch(API+'?action=list',{cache:'no-store'})).json();if(SB)return(await(await rest('/rest/v1/sites?select=slug')).json()).map(x=>x.slug);return Object.keys(localStorage).filter(k=>k.startsWith('cr:')).map(k=>k.slice(3))},
+ async lead(s,f,files){const bl=[];for(const x of files)bl.push(await shrink(x));
+  if(srv){const fd=new FormData();for(const k in f)fd.append(k,f[k]);bl.forEach((b,i)=>fd.append('fotos[]',b,'foto'+i+'.jpg'));const r=await fetch(`${API}?action=lead&slug=${encodeURIComponent(s)}`,{method:'POST',body:fd}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||('Erro '+r.status));return j}
+  if(SB)throw new Error('O envio de pedidos precisa de hospedagem com PHP (veja o LEIA-ME).');
+  const urls=await Promise.all(bl.map(b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(b)}))),L=lread(s);L.unshift({id:Math.random().toString(36).slice(2,10),criado:new Date().toISOString(),nome:f.nome,zap:f.zap,tipo:f.tipo,bairro:f.bairro,valor:f.valor,fotos:urls,status:'novo',nota:''});localStorage.setItem(LK(s),JSON.stringify(L))},
+ async leads(s,q){if(srv)return(await call('leads',s,{},false,q)).leads||[];return lread(s)},
+ async leadSet(s,id,p){if(srv)return call('lead_update',s,{id,patch:p});const L=lread(s),l=L.find(x=>x.id==id);if(l)Object.assign(l,p);localStorage.setItem(LK(s),JSON.stringify(L))},
+ async leadDel(s,id){if(srv)return call('lead_delete',s,{id});localStorage.setItem(LK(s),JSON.stringify(lread(s).filter(x=>x.id!=id)))},
+ async upload(file,s){const png=file.type=='image/png',blob=await new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(res,png?'image/png':'image/jpeg',.86)};im.src=URL.createObjectURL(file)});
+  if(srv){const f=new FormData();f.append('f',blob,'img.'+(png?'png':'jpg'));return (await call('upload',s,f,true)).url}
+  if(SB){const p=`${s}/${Date.now()}-${Math.random().toString(36).slice(2,6)}.${png?'png':'jpg'}`,r=await rest(`/storage/v1/object/${C.BUCKET}/${p}`,{method:'POST',headers:{'Content-Type':blob.type,'x-upsert':'true'},body:blob});if(!r.ok)throw new Error(await r.text());return `${C.SUPABASE_URL}/storage/v1/object/public/${C.BUCKET}/${p}`}
+  return new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(blob)})}};
+})();
